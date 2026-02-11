@@ -48,7 +48,7 @@ async def add_user(name):
     async with get_session() as s:
         sql = (
             select(user_model.User)
-            .options(load_only("name"))
+            .options(load_only(user_model.User.name))
             .filter(user_model.User.name == name)
         )
         existing_db_user = (await s.execute(sql)).first()
@@ -60,7 +60,7 @@ async def add_user(name):
 
         sql = (
             select(user_model.User)
-            .options(load_only("name"))
+            .options(load_only(user_model.User.name))
             .filter(user_model.User.name == name)
         )
         db_user = (await s.execute(sql)).scalars().unique().one()

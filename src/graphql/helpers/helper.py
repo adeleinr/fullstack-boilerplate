@@ -9,11 +9,13 @@ def convert_camel_case(name):
 
 def get_only_selected_fields(db_baseclass_name, info):
     db_relations_fields = inspect(db_baseclass_name).relationships.keys()
-    selected_fields = [
-        convert_camel_case(field.name)
-        for field in info.selected_fields[0].selections
-        if field.name not in db_relations_fields
-    ]
+    column_attrs = {col.key: col for col in inspect(db_baseclass_name).column_attrs}
+    selected_fields = []
+    for field in info.selected_fields[0].selections:
+        if field.name not in db_relations_fields:
+            attr_name = convert_camel_case(field.name)
+            if attr_name in column_attrs:
+                selected_fields.append(column_attrs[attr_name])
     return selected_fields
 
 

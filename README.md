@@ -52,8 +52,14 @@ BoilerPlate/
 ### Local Development
 
 ```bash
-uv sync                    # install dependencies
-uv run python main_dev.py  # start dev server (needs local postgres)
+uv sync                           # install dependencies
+brew install postgresql@15        # if you do not have a local postgres
+brew services start postgresql@15
+/opt/homebrew/opt/postgresql@15/bin/createdb -U adeleinrodriguez graphql_db 2>&1
+uv run python main_dev.py         # start dev server (needs local postgres)
+
+# If you want to run the backend server only via uvicorn
+uv run uvicorn src.app:create_app --factory --host localhost --port 8000 --reload --env-file envs/.env.dev  
 ```
 
 ### Docker
@@ -61,7 +67,7 @@ uv run python main_dev.py  # start dev server (needs local postgres)
 ```bash
 docker compose up -d --build
 ```
-
+.envn file is the production/Docker config. It binds to 0.0.0.0 and connects to the Postgres container (db_graphql).
 GraphQL playground will be at `http://localhost:5000/graphql`.
 
 ### Running Tests

@@ -14,6 +14,6 @@ schema = strawberry.Schema(
 
 def create_app():
     app = FastAPI()
-    graphql_app = GraphQLRouter(schema)
+    graphql_app = GraphQLRouter(schema, graphql_ide="apollo-sandbox")
     app.include_router(graphql_app, prefix="/graphql")
     return app
