@@ -1,8 +1,8 @@
 import asyncio
 import unittest
 import pytest
-from src.graphql.db.session import get_session
-from tests.graphql.db import overide_get_session
+from src.db.session import get_session
+from tests.db import overide_get_session
 from main import application as app
 
 app.dependency_overrides[get_session] = overide_get_session

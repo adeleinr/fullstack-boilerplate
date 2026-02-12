@@ -1,9 +1,9 @@
 from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import subqueryload, load_only
 
-from src.graphql.db.session import get_session
-from src.graphql.helpers.helper import get_only_selected_fields, get_valid_data
-from src.graphql.models import user_model
+from src.db.session import get_session
+from src.helpers.helper import get_only_selected_fields, get_valid_data
+from src.models import user_model
 from src.graphql.scalars.user_scalar import AddUser, User, UserDeleted, UserExists, UserNotFound
 
 
