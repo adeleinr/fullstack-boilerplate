@@ -1,74 +1,115 @@
-# FastAPI + Strawberry GraphQL + SQLAlchemy Boilerplate
+# FastAPI + Strawberry GraphQL + Next.js Boilerplate
 
-A production-ready boilerplate combining **FastAPI**, **Strawberry GraphQL**, and **async SQLAlchemy** with PostgreSQL. Uses **uv** for dependency and environment management.
+A production-ready fullstack boilerplate combining **FastAPI**, **Strawberry GraphQL**, **async SQLAlchemy** with PostgreSQL, and **Next.js** with TypeScript. Uses **uv** for backend and **npm** for frontend dependency management.
 
 ## Project Structure
 
 ```
 BoilerPlate/
-├── pyproject.toml          # uv deps, Python 3.14
-├── .python-version         # 3.14
+├── pyproject.toml              # uv deps, Python 3.14
+├── .python-version             # 3.14
 ├── .gitignore
-├── Dockerfile              # uv-based image
-├── docker-compose.yml      # app + postgres 16
+├── Dockerfile                  # uv-based backend image
+├── docker-compose.yml          # backend + frontend + postgres 16
 ├── alembic.ini
-├── main.py                 # production entry
-├── main_dev.py             # dev entry (loads .env.dev)
+├── main.py                     # production entry
+├── main_dev.py                 # dev entry (loads .env.dev)
 ├── load_env.py
-├── populate.py             # drop/create tables
-├── test.py                 # test runner entry
+├── populate.py                 # drop/create tables
+├── test.py                     # test runner entry
 ├── envs/
-│   ├── .env                # docker/production
-│   ├── .env.dev            # local dev
-│   └── .env.test           # test db
+│   ├── .env                    # docker/production
+│   ├── .env.dev                # local dev
+│   └── .env.test               # test db
 ├── alembic/
-│   ├── README
 │   ├── env.py
 │   ├── script.py.mako
 │   └── versions/
 ├── src/
-│   ├── app.py              # FastAPI + Strawberry GraphQL router
-│   ├── core/config.py      # pydantic-settings
-│   ├── db/session.py       # async SQLAlchemy engine + session
-│   ├── models/             # User, StickyNotes ORM models
-│   ├── helpers/helper.py   # field selection utilities
+│   ├── app.py                  # FastAPI + Strawberry GraphQL router
+│   ├── core/config.py          # pydantic-settings
+│   ├── db/session.py           # async SQLAlchemy engine + session
+│   ├── models/                 # User, StickyNotes ORM models
+│   ├── helpers/helper.py       # field selection utilities
 │   └── graphql/
-│       ├── scalars/                # Strawberry GraphQL types
-│       ├── fragments/              # Union response types
-│       ├── resolvers/              # async CRUD resolvers
-│       └── schemas/                # Query + Mutation root types
+│       ├── scalars/            # Strawberry GraphQL types
+│       ├── fragments/          # Union response types
+│       ├── resolvers/          # async CRUD resolvers
+│       └── schemas/            # Query + Mutation root types
+├── frontend/
+│   ├── Dockerfile              # multi-stage Node 20 image
+│   ├── codegen.ts              # GraphQL Codegen config
+│   ├── next.config.ts
+│   ├── package.json
+│   └── src/
+│       ├── app/
+│       │   ├── layout.tsx      # root layout with Apollo Provider
+│       │   └── page.tsx        # demo dashboard
+│       ├── lib/
+│       │   ├── apollo-client.ts
+│       │   └── apollo-provider.tsx
+│       └── graphql/
+│           ├── operations/     # .graphql query + mutation files
+│           └── generated/      # auto-generated types (do not edit)
 └── tests/
     ├── conftest.py
-    ├── db.py                       # test session override
+    ├── db.py                   # test session override
     ├── load_test_env.py
     └── graphql/
         ├── queries.py
         ├── mutations.py
-        └── test_user_stickynotes.py  # 12 integration tests
+        └── test_user_stickynotes.py
 ```
 
 ## Getting Started
 
-### Local Development
+### Prerequisites
 
 ```bash
-uv sync                           # install dependencies
-brew install postgresql@15        # if you do not have a local postgres
-brew services start postgresql@15
-/opt/homebrew/opt/postgresql@15/bin/createdb -U adeleinrodriguez graphql_db 2>&1
-uv run python main_dev.py         # start dev server (needs local postgres)
+# Backend
+uv sync                           # install Python dependencies
 
-# If you want to run the backend server only via uvicorn
-uv run uvicorn src.app:create_app --factory --host localhost --port 8000 --reload --env-file envs/.env.dev  
+# Frontend
+cd frontend && npm install        # install Node dependencies
 ```
 
-### Docker
+### Database Setup (first time only)
+
+```bash
+brew install postgresql@15
+brew services start postgresql@15
+/opt/homebrew/opt/postgresql@15/bin/createdb -U adeleinrodriguez project_db
+```
+
+### Local Development (all servers)
+
+```bash
+# 1. Start PostgreSQL (if not already running)
+brew services start postgresql@15
+
+# 2. Start the backend (Terminal 1)
+uv run uvicorn src.app:create_app --factory --host localhost --port 8000 --reload --env-file envs/.env.dev
+
+# 3. Generate frontend types (one-time, backend must be running)
+cd frontend && npm run codegen
+
+# 4. Start the frontend (Terminal 2)
+cd frontend && npm run dev
+```
+
+Once running:
+- Backend GraphQL playground: http://localhost:8000/graphql
+- Frontend: http://localhost:3000
+
+### Docker (all servers, single command)
 
 ```bash
 docker compose up -d --build
 ```
-.envn file is the production/Docker config. It binds to 0.0.0.0 and connects to the Postgres container (db_graphql).
-GraphQL playground will be at `http://localhost:5000/graphql`.
+
+This starts PostgreSQL, the backend, and the frontend together.
+- Backend GraphQL playground: http://localhost:5000/graphql
+- Frontend: http://localhost:3000
 
 ### Running Tests
 
