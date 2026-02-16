@@ -1,0 +1,43 @@
+query GetUsers {
+  users {
+    id
+    name
+    stickynotes {
+      id
+      text
+      createdDatetime
+      userId
+    }
+  }
+}
+
+query GetUser($userId: Int!) {
+  user(userId: $userId) {
+    id
+    name
+    stickynotes {
+      id
+      text
+      createdDatetime
+      userId
+    }
+  }
+}
+
+query GetStickynotes {
+  stickynotes {
+    id
+    text
+    createdDatetime
+    userId
+  }
+}
+
+query GetStickynote($stickynoteId: Int!) {
+  stickynote(stickynoteId: $stickynoteId) {
+    id
+    text
+    createdDatetime
+    userId
+  }
+}

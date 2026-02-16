@@ -21,5 +21,15 @@ services:
     depends_on:
       - db_graphql
 
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_GRAPHQL_ENDPOINT=http://app:5000/graphql
+    depends_on:
+      - app
+
 volumes:
   postgres_data:

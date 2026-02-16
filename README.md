@@ -28,20 +28,20 @@ BoilerPlate/
 │   └── versions/
 ├── src/
 │   ├── app.py              # FastAPI + Strawberry GraphQL router
+│   ├── core/config.py      # pydantic-settings
+│   ├── db/session.py       # async SQLAlchemy engine + session
+│   ├── models/             # User, StickyNotes ORM models
+│   ├── helpers/helper.py   # field selection utilities
 │   └── graphql/
-│       ├── core/config.py          # pydantic-settings
-│       ├── db/session.py           # async SQLAlchemy engine + session
-│       ├── models/                 # User, StickyNotes ORM models
 │       ├── scalars/                # Strawberry GraphQL types
 │       ├── fragments/              # Union response types
-│       ├── helpers/helper.py       # field selection utilities
 │       ├── resolvers/              # async CRUD resolvers
 │       └── schemas/                # Query + Mutation root types
 └── tests/
     ├── conftest.py
+    ├── db.py                       # test session override
     ├── load_test_env.py
     └── graphql/
-        ├── db.py                   # test session override
         ├── queries.py
         ├── mutations.py
         └── test_user_stickynotes.py  # 12 integration tests
@@ -94,8 +94,26 @@ uv run alembic upgrade head
 | Database      | PostgreSQL                   |
 | Migrations    | Alembic                      |
 | Testing       | pytest (async)               |
-| Package Mgmt  | uv                           |
+| Package Mgmt  | uv (backend), npm (frontend) |
 | Deployment    | Docker                       |
+| Frontend      | Next.js + TypeScript         |
+| Styling       | Tailwind CSS                 |
+| GraphQL Client| Apollo Client                |
+| Codegen       | GraphQL Code Generator       |
+
+## Server Concurrency
+
+By default, uvicorn runs **1 worker process** with a **single-threaded async event loop**. Concurrency comes from `async`/`await`, not threads — all resolvers and database sessions in this project are async.
+
+If any synchronous (`def` instead of `async def`) endpoints are added, Starlette runs them in a thread pool defaulting to **40 threads** (AnyIO's default).
+
+To scale with multiple worker processes:
+
+```bash
+uv run uvicorn src.app:create_app --factory --workers 4
+```
+
+Or use Gunicorn as a process manager with uvicorn workers.
 
 ## Key Features
 
@@ -105,3 +123,55 @@ uv run alembic upgrade head
 - **Async throughout** — async engine, sessions, resolvers, and asyncpg driver
 - **Auto camelCase** — Python snake_case maps to GraphQL camelCase automatically
 - **Environment separation** — `.env`, `.env.dev`, `.env.test` for production, dev, and test
+
+## Frontend (Next.js)
+
+The frontend is a Next.js app in `frontend/` with Apollo Client connecting to the GraphQL backend via a proxy rewrite (no CORS needed).
+
+### Local Development
+
+```bash
+# Terminal 1: Start the backend
+uv run uvicorn src.app:create_app --factory --host localhost --port 8000 --env-file envs/.env.dev
+
+# Terminal 2: Start the frontend
+cd frontend
+npm install
+npm run codegen          # generate TypeScript types (backend must be running)
+npm run dev              # http://localhost:3000
+```
+
+### GraphQL Codegen
+
+Auto-generates typed document nodes from the backend schema. The backend must be running.
+
+```bash
+cd frontend
+npm run codegen          # one-time generation
+npm run codegen:watch    # watch mode
+```
+
+Generated files go to `frontend/src/graphql/generated/` and should not be edited manually.
+
+### Frontend Structure
+
+```
+frontend/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx              # Root layout with Apollo Provider
+│   │   ├── page.tsx                # Demo dashboard
+│   │   └── globals.css
+│   ├── graphql/
+│   │   ├── operations/
+│   │   │   ├── queries.graphql     # Query operations
+│   │   │   └── mutations.graphql   # Mutation operations
+│   │   └── generated/              # Auto-generated (do not edit)
+│   └── lib/
+│       ├── apollo-client.ts        # Apollo Client singleton
+│       └── apollo-provider.tsx     # React context provider
+├── codegen.ts
+├── Dockerfile
+├── next.config.ts
+└── package.json
+```

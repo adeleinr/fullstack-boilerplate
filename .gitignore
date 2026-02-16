@@ -6,3 +6,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .idea/
+
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+frontend/.env.local
+*.tsbuildinfo
+next-env.d.ts
+frontend/src/graphql/generated/

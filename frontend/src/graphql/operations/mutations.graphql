@@ -1,0 +1,67 @@
+mutation AddUser($name: String!) {
+  addUser(name: $name) {
+    ... on AddUser {
+      id
+      name
+    }
+    ... on UserExists {
+      message
+    }
+  }
+}
+
+mutation DeleteUser($userId: Int!) {
+  deleteUser(userId: $userId) {
+    ... on UserDeleted {
+      message
+    }
+    ... on UserNotFound {
+      message
+    }
+    ... on UserIdMissing {
+      message
+    }
+  }
+}
+
+mutation AddStickynotes($text: String!, $userId: Int!) {
+  addStickynotes(text: $text, userId: $userId) {
+    ... on StickyNotes {
+      id
+      text
+      createdDatetime
+      userId
+    }
+    ... on UserNotFound {
+      message
+    }
+    ... on UserNameMissing {
+      message
+    }
+  }
+}
+
+mutation DeleteStickynote($stickynoteId: Int!) {
+  deleteStickynote(stickynoteId: $stickynoteId) {
+    ... on StickyNotesDeleted {
+      message
+    }
+    ... on StickyNotesNotFound {
+      message
+    }
+  }
+}
+
+mutation UpdateStickynote($stickynoteId: Int!, $text: String!) {
+  updateStickynote(stickynoteId: $stickynoteId, text: $text) {
+    ... on StickyNotes {
+      id
+      text
+      createdDatetime
+      userId
+    }
+    ... on StickyNotesNotFound {
+      message
+    }
+  }
+}
